@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>喷淋末端试水装置 · 3D 强交互工艺教学与仿真系统</title>
 <style>
   :root {
@@ -36,7 +36,7 @@
     user-select: none;
   }
   #stage {
-    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
     background: radial-gradient(circle at 52% 42%, var(--bg-a) 0%, var(--bg-b) 56%, var(--bg-c) 100%);
   }
   #gl {
@@ -436,6 +436,241 @@
     .mode-tab { padding: 7px 10px; font-size: 12px; }
     .legend { display: none; }
   }
+  /* --- Mobile-only helper controls (hidden on desktop) --- */
+  .mob-actions { display: none; }
+  .mob-sheet-bar { display: none; }
+  .mob-sheet-fab { display: none; }
+  .step-expand-hint { display: none; }
+
+  @media (hover: none) {
+    #hoverTip { display: none !important; }
+  }
+
+  /* --- Mobile Portrait & Small Screen Layout (<= 860px) --- */
+  @media (max-width: 860px) {
+    .top-bar {
+      left: 10px; right: 10px; top: max(8px, env(safe-area-inset-top));
+      flex-direction: column; align-items: stretch; gap: 7px;
+      z-index: 30;
+    }
+    .brand-row-wrap {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 10px;
+      box-shadow: var(--shadow-sm); backdrop-filter: blur(10px);
+    }
+    .brand-box { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand-tag { display: none; }
+    .brand-box h1 {
+      font-size: 15px; margin-top: 0; letter-spacing: 0.2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-box .sub { display: none; }
+
+    .mob-actions {
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    }
+    .mob-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .mob-btn.active {
+      background: var(--brand); color: #fff; border-color: var(--brand);
+    }
+
+    .mode-tabs {
+      width: 100%; display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 3px; padding: 3px; border-radius: 11px;
+    }
+    .mode-tab {
+      justify-content: center; padding: 7px 4px; font-size: 12px; border-radius: 8px;
+      gap: 3px;
+    }
+    .mode-tab .badge-new { display: none; }
+
+    /* Collapsible Viewport Tools Popover */
+    .view-tools {
+      display: none;
+      position: fixed; right: 10px; top: calc(max(8px, env(safe-area-inset-top)) + 92px);
+      z-index: 45; align-items: stretch; width: min(296px, calc(100vw - 20px));
+      background: var(--panel-strong); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px; box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .view-tools.mob-open { display: flex; }
+    .view-tools .tool-row {
+      flex-wrap: wrap; justify-content: space-between;
+      background: transparent; border: none; box-shadow: none; padding: 0;
+      gap: 5px;
+    }
+    .view-tools .tbtn {
+      flex: 1 1 30%; text-align: center;
+      border: 1px solid var(--border); background: #f6f9fc;
+      padding: 7px 6px; font-size: 12px;
+    }
+    .view-tools .tbtn.on, .view-tools .tbtn.accent-on { border-color: transparent; }
+    .view-tools .explode-wrap {
+      width: 100%; justify-content: space-between;
+      background: #f6f9fc; border: 1px solid var(--border); box-shadow: none;
+      padding: 7px 10px;
+    }
+    .view-tools .explode-wrap input[type=range] { flex: 1; width: auto; }
+
+    /* Left dock becomes compact step banner docked just above bottom player */
+    .left-dock {
+      left: 10px; right: 10px; top: auto; bottom: calc(100px + env(safe-area-inset-bottom));
+      width: auto; max-height: none; z-index: 22;
+    }
+    .legend { display: none; }
+    .step-card {
+      padding: 8px 12px; border-left-width: 4px; cursor: pointer;
+    }
+    .step-card .step-head-row {
+      display: flex; align-items: center; gap: 8px; justify-content: space-between;
+    }
+    .step-card .no { font-size: 10.5px; padding: 2px 7px; flex-shrink: 0; }
+    .step-card h2 {
+      font-size: 13.5px; margin-top: 0; flex: 1; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step-expand-hint {
+      display: inline-block; font-size: 11px; color: var(--brand); font-weight: 700;
+      flex-shrink: 0; margin-left: 4px;
+    }
+    .step-card p { display: none; font-size: 12px; margin-top: 6px; line-height: 1.55; }
+    .step-card.mob-expanded h2 { white-space: normal; }
+    .step-card.mob-expanded p { display: block; }
+
+    /* BIM Part Inspector opens cleanly as a floating bottom card */
+    .inspector {
+      position: fixed; left: 10px; right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 50; max-height: 52dvh; overflow-y: auto;
+      margin: 0;
+    }
+
+    /* Demo Mode Callouts: compact, positioned cleanly below top bar so they never block center */
+    .callout {
+      width: auto; max-width: min(215px, 56vw);
+      padding: 7px 10px; border-left-width: 4px; border-radius: 8px;
+      z-index: 15;
+    }
+    .callout .ct { font-size: 10.5px; margin-bottom: 2px; }
+    .callout .cm { font-size: 12.5px; line-height: 1.35; }
+    .callout .cs { display: none; }
+    #callout1 { right: 10px; top: calc(max(8px, env(safe-area-inset-top)) + 98px); }
+    #callout2 { right: 10px; top: calc(max(8px, env(safe-area-inset-top)) + 168px); width: auto; max-width: min(230px, 60vw); }
+
+    /* Camera follow pill cleanly above bottom controls */
+    .cam-pill {
+      bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 96px);
+      left: 10px; transform: none; z-index: 25;
+      padding: 4px 10px; font-size: 11px; gap: 6px;
+    }
+    .cam-pill button { font-size: 11px; padding: 2px 8px; }
+
+    /* Bottom Demo Player */
+    .bottom-dock {
+      left: 10px; right: 10px; bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 7px 10px 8px; border-radius: 12px; z-index: 25;
+    }
+    .steps {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      flex-wrap: nowrap; gap: 5px; margin-bottom: 7px;
+      scrollbar-width: none;
+    }
+    .steps::-webkit-scrollbar { display: none; }
+    .steps .node {
+      flex: 0 0 auto; font-size: 11px; padding: 4px 9px;
+    }
+    .footer { gap: 5px; }
+    .ctrl { padding: 5px 8px; font-size: 11.5px; }
+    #btnStepPause { display: none; }
+    .time { font-size: 11px; min-width: 58px; }
+
+    /* Non-demo Bottom Sheet Drawer (Sim / Compliance / Quiz) */
+    .right-panel {
+      left: 0; right: 0; top: auto; bottom: 0; width: 100%;
+      max-height: 45dvh; z-index: 35;
+      background: var(--panel-strong);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -8px 28px rgba(22, 44, 63, 0.16);
+      padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+      gap: 9px;
+      transition: transform 0.24s ease;
+    }
+    .right-panel.mob-collapsed {
+      transform: translateY(110%);
+      pointer-events: none;
+    }
+    .right-panel .card {
+      box-shadow: none; background: rgba(247, 250, 253, 0.9);
+      padding: 10px 12px; border-radius: 10px;
+    }
+    .mob-sheet-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 5;
+      background: var(--panel-strong);
+      padding: 8px 4px 6px; margin: 0 -4px;
+      border-bottom: 1px solid rgba(30, 90, 135, 0.10);
+    }
+    .mob-sheet-grip {
+      width: 36px; height: 4px; border-radius: 999px;
+      background: rgba(30, 90, 135, 0.24); margin: 0 auto;
+    }
+    .mob-sheet-title { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+    .mob-sheet-toggle {
+      border: 1px solid var(--border); background: #fff; color: var(--brand);
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Floating reopen pill when bottom sheet is collapsed */
+    .mob-sheet-fab {
+      position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 32;
+      pointer-events: auto;
+      background: linear-gradient(135deg, #1e73b6, #149190);
+      color: #fff; border: none; border-radius: 999px;
+      padding: 9px 18px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(20, 115, 165, 0.35);
+      cursor: pointer; white-space: nowrap;
+    }
+    .mob-sheet-fab.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    .valve-card { padding: 7px 6px; }
+    .valve-card .v-name { font-size: 11.5px; }
+    .valve-card .v-state { font-size: 10px; padding: 2px 5px; }
+    .valve-card .v-hint { display: none; }
+    .pressure-box { padding: 8px 10px; }
+    .p-val { font-size: 22px; }
+    .p-canvas { height: 42px; }
+
+    .bottom-tip { display: none !important; }
+  }
+
+  /* Compact Phone Landscape (e.g. 844x390) */
+  @media (max-width: 960px) and (max-height: 500px) {
+    .top-bar { left: 10px; right: 10px; top: 6px; flex-direction: row; align-items: center; gap: 8px; }
+    .brand-row-wrap { flex: 0 0 auto; padding: 4px 8px; }
+    .brand-box h1 { font-size: 13px; }
+    .mode-tabs { width: auto; flex: 1; max-width: 360px; }
+    .mode-tab { padding: 5px 6px; font-size: 11.5px; }
+    .left-dock { left: 10px; right: auto; width: 250px; bottom: 72px; }
+    .bottom-dock { left: 10px; right: 10px; bottom: 6px; padding: 5px 8px; }
+    .steps { margin-bottom: 5px; }
+    .right-panel {
+      left: auto; right: 0; top: 52px; bottom: 0; width: 310px;
+      max-height: calc(100dvh - 52px); border-radius: 14px 0 0 0;
+    }
+    .right-panel.mob-collapsed { transform: translateX(110%); }
+    .mob-sheet-fab { left: auto; right: 12px; transform: none; bottom: 10px; padding: 7px 14px; font-size: 12px; }
+    .view-tools { top: 48px; }
+  }
+
 </style>
 </head>
 <body>
@@ -465,10 +700,16 @@
 
     <!-- Top Navigation -->
     <div class="top-bar">
-      <div class="brand-box">
-        <span class="brand-tag"><span class="dot"></span>BIM 消防工艺交互仿真</span>
-        <h1>喷淋末端试水装置</h1>
-        <div class="sub">左键旋转 · 右键平移 · 滚轮缩放 · 点击 3D 构件查规范</div>
+      <div class="brand-row-wrap">
+        <div class="brand-box">
+          <span class="brand-tag"><span class="dot"></span>BIM 消防工艺交互仿真</span>
+          <h1>喷淋末端试水装置</h1>
+          <div class="sub">左键旋转 · 右键平移 · 滚轮缩放 · 点击 3D 构件查规范</div>
+        </div>
+        <div class="mob-actions">
+          <button class="mob-btn" id="btnMobView">视角</button>
+          <button class="mob-btn" id="btnMobDrawer" style="display:none;">面板</button>
+        </div>
       </div>
 
       <div class="mode-tabs" id="modeTabs">
@@ -506,8 +747,11 @@
       </div>
 
       <div class="card step-card" id="stepCard">
-        <span class="no" id="stepNo">初始状态</span>
-        <h2 id="stepTitle">供水主管与最不利点喷头就位</h2>
+        <div class="step-head-row">
+          <span class="no" id="stepNo">初始状态</span>
+          <h2 id="stepTitle">供水主管与最不利点喷头就位</h2>
+          <span class="step-expand-hint" id="stepExpandHint">详情 ▾</span>
+        </div>
         <p id="stepDesc">在报警阀组控制的最不利点洒水喷头处，已敷设供水主管及直立型喷头，准备安装末端试水装置。</p>
       </div>
 
@@ -543,6 +787,10 @@
 
     <!-- Right Panel: Simulation Mode -->
     <div class="right-panel" id="panelSim">
+      <div class="mob-sheet-bar">
+        <span class="mob-sheet-title">工况阀门与联动仿真</span>
+        <button class="mob-sheet-toggle" data-close-sheet="1">收起看 3D ▼</button>
+      </div>
       <div class="card">
         <div class="panel-title">
           <span>工况阀门操作</span>
@@ -633,6 +881,10 @@
 
     <!-- Right Panel: Compliance Checker Mode -->
     <div class="right-panel" id="panelCompliance">
+      <div class="mob-sheet-bar">
+        <span class="mob-sheet-title">GB 50084-2017 规范核验</span>
+        <button class="mob-sheet-toggle" data-close-sheet="1">收起看 3D ▼</button>
+      </div>
       <div class="card">
         <div class="panel-title">
           <span>GB 50084-2017 规范实时核验</span>
@@ -693,6 +945,10 @@
 
     <!-- Right Panel: Assembly Quiz Mode -->
     <div class="right-panel" id="panelQuiz">
+      <div class="mob-sheet-bar">
+        <span class="mob-sheet-title">动手装配工艺考核</span>
+        <button class="mob-sheet-toggle" data-close-sheet="1">收起看 3D ▼</button>
+      </div>
       <div class="card">
         <div class="panel-title">
           <span>动手装配工艺考核</span>
@@ -751,6 +1007,7 @@
       </div>
     </div>
 
+    <button class="mob-sheet-fab" id="mobSheetFab">▲ 展开操作面板</button>
     <div class="bottom-tip" id="bottomTip"></div>
   </div>
 </div>
@@ -6703,15 +6960,42 @@ function hitTest(clientX, clientY) {
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-canvas.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1 && e.button !== 2) return;
-  // Take over camera smoothly from current frame pose
+const activePointers = new Map();
+let pinchState = null;
+let hadMultiTouch = false;
+
+function takeOverManualCamera() {
   if (!camState.manual) {
     camState.sph = sphericalOf({ pos: camera.position.clone(), target: scriptedCameraAt(app.curT).target });
     camState.manual = true;
     updateCamPill();
   }
   camState.blend = null;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1 && e.button !== 2) return;
+  // Close mobile viewport popover when touching canvas
+  if (typeof closeMobViewMenu === 'function') closeMobViewMenu();
+  takeOverManualCamera();
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+  if (activePointers.size === 2) {
+    hadMultiTouch = true;
+    camState.dragging = false;
+    const pts = Array.from(activePointers.values());
+    pinchState = {
+      dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+      cx: (pts[0].x + pts[1].x) * 0.5,
+      cy: (pts[0].y + pts[1].y) * 0.5
+    };
+    el.hoverTip.classList.remove('show');
+    return;
+  }
+
+  hadMultiTouch = false;
+  pinchState = null;
   camState.dragging = true;
   camState.dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
   camState.pointerId = e.pointerId;
@@ -6719,10 +7003,32 @@ canvas.addEventListener('pointerdown', e => {
   camState.startY = camState.lastY = e.clientY;
   camState.movedPx = 0;
   canvas.classList.add('dragging');
-  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 
 canvas.addEventListener('pointermove', e => {
+  if (activePointers.has(e.pointerId)) {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  }
+  // Two-finger pinch zoom & pan on touch devices
+  if (activePointers.size === 2 && pinchState) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const cx = (pts[0].x + pts[1].x) * 0.5;
+    const cy = (pts[0].y + pts[1].y) * 0.5;
+    if (pinchState.dist > 6 && dist > 6) {
+      const ratio = pinchState.dist / dist;
+      camState.sph.dist = Math.max(0.45, Math.min(11.0, camState.sph.dist * ratio));
+    }
+    const dx = cx - pinchState.cx, dy = cy - pinchState.cy;
+    const panScale = camState.sph.dist * 0.0016;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    camState.sph.target.addScaledVector(right, -dx * panScale).addScaledVector(up, dy * panScale);
+    pinchState.dist = dist; pinchState.cx = cx; pinchState.cy = cy;
+    el.hoverTip.classList.remove('show');
+    return;
+  }
+
   if (camState.dragging && e.pointerId === camState.pointerId) {
     const dx = e.clientX - camState.lastX, dy = e.clientY - camState.lastY;
     camState.lastX = e.clientX; camState.lastY = e.clientY;
@@ -6739,7 +7045,9 @@ canvas.addEventListener('pointermove', e => {
     el.hoverTip.classList.remove('show');
     return;
   }
-  // Hover Raycast
+
+  if (e.pointerType === 'touch') return;
+  // Hover Raycast (desktop mouse only)
   const hit = hitTest(e.clientX, e.clientY);
   app.hoveredPart = hit;
   canvas.classList.toggle('pointer-hover', !!hit);
@@ -6759,9 +7067,23 @@ canvas.addEventListener('pointermove', e => {
 });
 
 function endPointer(e) {
-  if (!camState.dragging || (e && e.pointerId !== camState.pointerId)) return;
-  const wasClick = camState.movedPx < 5 && (!e || e.button === 0);
+  if (e) activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) pinchState = null;
+  if (activePointers.size === 1) {
+    // Smoothly hand off remaining finger to orbit without jump
+    const [remId, pt] = activePointers.entries().next().value;
+    camState.dragging = true;
+    camState.dragMode = 'orbit';
+    camState.pointerId = remId;
+    camState.lastX = pt.x; camState.lastY = pt.y;
+    return;
+  }
+
+  if (!camState.dragging && !hadMultiTouch) return;
+  const clickThreshold = (e && e.pointerType === 'touch') ? 10 : 5;
+  const wasClick = !hadMultiTouch && camState.movedPx < clickThreshold && (!e || e.pointerType === 'touch' || e.button === 0);
   camState.dragging = false; camState.pointerId = null;
+  if (activePointers.size === 0) hadMultiTouch = false;
   canvas.classList.remove('dragging');
 
   if (wasClick && e) {
@@ -6828,9 +7150,10 @@ function setCallout(id, t, anchor, boxSel, alpha) {
   document.getElementById('pulse' + id).setAttribute('r', pulse.toFixed(1));
   document.getElementById('dot' + id).setAttribute('cx', pt.x.toFixed(1));
   document.getElementById('dot' + id).setAttribute('cy', pt.y.toFixed(1));
-  const bx = box.offsetLeft, by = box.offsetTop + 34, hx = pt.x + 42;
+  const bx = box.offsetLeft, by = box.offsetTop + Math.min(34, box.offsetHeight * 0.5);
+  const hx = Math.min(bx - 16, pt.x + (W <= 860 ? 20 : 42));
   document.getElementById('line' + id).setAttribute('points',
-    `${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${hx.toFixed(1)},${pt.y.toFixed(1)} ${(bx - 14).toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`);
+    `${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${hx.toFixed(1)},${pt.y.toFixed(1)} ${(bx - 10).toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`);
 }
 
 function updateStepCardUI(idx, t, segStart) {
@@ -6844,7 +7167,11 @@ function updateStepCardUI(idx, t, segStart) {
   el.stepTitle.textContent = info.title;
   el.stepDesc.textContent = info.desc;
   el.stepNodes.forEach((n, i) => {
+    const wasActive = n.classList.contains('active');
     n.className = 'node' + (i === idx ? ' active' : (i < idx ? ' done' : ''));
+    if (i === idx && !wasActive && isMobileLayout()) {
+      n.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   });
 }
 
@@ -7085,12 +7412,121 @@ function applySceneState(nowSec, dt) {
 // ============================================================
 // 16. MAIN RENDER LOOP & RESIZE
 // ============================================================
+function isMobileLayout() {
+  return window.innerWidth <= 860 || (window.innerWidth <= 960 && window.innerHeight <= 500);
+}
+
+const mobViewTools = document.querySelector('.view-tools');
+const btnMobView = document.getElementById('btnMobView');
+const btnMobDrawer = document.getElementById('btnMobDrawer');
+const mobSheetFab = document.getElementById('mobSheetFab');
+const stepExpandHint = document.getElementById('stepExpandHint');
+let mobSheetOpen = true;
+
+function closeMobViewMenu() {
+  if (!mobViewTools) return;
+  mobViewTools.classList.remove('mob-open');
+  if (btnMobView) btnMobView.classList.remove('active');
+}
+
+function syncMobilePanels() {
+  const hasSheet = app.mode !== 'demo';
+  const mob = isMobileLayout();
+  const labels = {
+    sim: '▲ 展开试水控制面板',
+    compliance: '▲ 展开规范核验面板',
+    quiz: '▲ 展开装配考核面板'
+  };
+  if (btnMobDrawer) {
+    btnMobDrawer.style.display = hasSheet ? 'inline-block' : 'none';
+    btnMobDrawer.classList.toggle('active', hasSheet && mobSheetOpen);
+    btnMobDrawer.textContent = mobSheetOpen ? '收起' : '面板';
+  }
+  [el.panelSim, el.panelCompliance, el.panelQuiz].forEach(p => {
+    p.classList.toggle('mob-collapsed', mob && !mobSheetOpen);
+  });
+  if (mobSheetFab) {
+    mobSheetFab.textContent = labels[app.mode] || '▲ 展开操作面板';
+    mobSheetFab.classList.toggle('show', mob && hasSheet && !mobSheetOpen);
+  }
+}
+
+if (btnMobView) {
+  btnMobView.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !mobViewTools.classList.contains('mob-open');
+    mobViewTools.classList.toggle('mob-open', open);
+    btnMobView.classList.toggle('active', open);
+  });
+}
+if (btnMobDrawer) {
+  btnMobDrawer.addEventListener('click', () => {
+    mobSheetOpen = !mobSheetOpen;
+    syncMobilePanels();
+  });
+}
+if (mobSheetFab) {
+  mobSheetFab.addEventListener('click', () => {
+    mobSheetOpen = true;
+    syncMobilePanels();
+  });
+}
+document.querySelectorAll('[data-close-sheet]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mobSheetOpen = false;
+    syncMobilePanels();
+  });
+});
+// Close mobile view popover after tapping a preset view button
+document.querySelectorAll('.tbtn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => { if (isMobileLayout()) closeMobViewMenu(); });
+});
+// Tap step-card on mobile to expand/collapse detailed description
+el.stepCard.addEventListener('click', () => {
+  if (!isMobileLayout()) return;
+  const expanded = el.stepCard.classList.toggle('mob-expanded');
+  if (stepExpandHint) stepExpandHint.textContent = expanded ? '收起 ▴' : '详情 ▾';
+});
+
+// Hook switchMode so mobile drawer state & portrait camera framing adapt cleanly
+const _origSwitchMode = switchMode;
+switchMode = function(mode) {
+  _origSwitchMode(mode);
+  closeMobViewMenu();
+  mobSheetOpen = true;
+  syncMobilePanels();
+  // On mobile portrait, shift camera target slightly down & pull back slightly so
+  // the full assembly sits centered in the upper visible viewport above the bottom sheet!
+  if (isMobileLayout() && window.innerWidth < window.innerHeight && mode !== 'demo') {
+    if (camera.position.lengthSq() < 1e-6) {
+      camera.position.copy(cameraOfSph(camState.sph).pos);
+    }
+    if (mode === 'sim') {
+      flyCameraTo({ target: new THREE.Vector3(-0.84, 0.78, -0.18), az: 16, el: 6, dist: 3.75 }, 0.85, true);
+    } else if (mode === 'compliance') {
+      flyCameraTo({ target: new THREE.Vector3(-0.84, 0.78, -0.18), az: 16, el: 6, dist: 4.35 }, 0.85, true);
+    } else if (mode === 'quiz') {
+      flyCameraTo({ target: new THREE.Vector3(-0.84, 0.92, -0.20), az: 24, el: 7, dist: 4.15 }, 0.85, true);
+    }
+  }
+};
+el.modeTabs.forEach(b => {
+  const clone = b.cloneNode(true);
+  b.parentNode.replaceChild(clone, b);
+  clone.addEventListener('click', () => switchMode(clone.dataset.mode));
+});
+el.modeTabs = Array.from(document.querySelectorAll('.mode-tab'));
+
 function resize() {
   W = window.innerWidth; H = window.innerHeight;
   renderer.setSize(W, H, false);
-  camera.aspect = W / H;
+  const aspect = W / Math.max(1, H);
+  camera.aspect = aspect;
+  // Auto-widen vertical FOV on portrait phone screens so the full 3D assembly fits cleanly
+  camera.fov = aspect < 1 ? Math.min(68, 42 / Math.pow(Math.max(aspect, 0.42), 0.54)) : 42;
   camera.updateProjectionMatrix();
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  syncMobilePanels();
 }
 window.addEventListener('resize', resize);
 resize();
