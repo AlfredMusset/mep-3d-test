@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>质量通病防治指引 · 3D 交互仿真库</title>
+<style>
+  :root {
+    --navy: #12304F;
+    --navy-deep: #0B2038;
+    --teal: #0E6E6E;
+    --amber: #B45309;
+    --purple: #5B4B8A;
+    --red: #C5221F;
+    --sky: #8FC4FF;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --ink: #202124;
+    --ink-sub: #5F6368;
+    --ink-muted: #9AA0A6;
+    --border: #DFE1E5;
+    --shadow: 0 4px 16px rgba(18, 48, 79, 0.08);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶部品牌栏（与 PPT 视觉体系一致） */
+  .hero {
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
+    color: #FFFFFF;
+    border-bottom: 4px solid var(--red);
+    padding: 20px 18px 24px;
+  }
+  .hero-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .org-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #A8C5E0;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(143, 196, 255, 0.18);
+    color: var(--sky);
+    border: 1px solid rgba(143, 196, 255, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .hero h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: #A8C5E0;
+    line-height: 1.5;
+  }
+
+  /* 搜索与章节筛选 */
+  .controls {
+    max-width: 960px;
+    width: 100%;
+    margin: -14px auto 0;
+    padding: 0 16px;
+  }
+  .control-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+  }
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    background: #FAFAFA;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--navy);
+    background: #FFFFFF;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink-sub);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* 主体卡片列表 */
+  main {
+    max-width: 960px;
+    width: 100%;
+    margin: 18px auto 32px;
+    padding: 0 16px;
+    flex: 1;
+  }
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(18, 48, 79, 0.14);
+    border-color: #B8C7D9;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .code-pill {
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #FFFFFF;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .ch-1 { background: var(--navy); }
+  .ch-2 { background: var(--teal); }
+  .ch-3 { background: var(--amber); }
+  .ch-4 { background: var(--purple); }
+
+  .ch-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .card-desc {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-sub);
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #F1F3F4;
+    font-size: 12.5px;
+  }
+  .status-ready {
+    color: #137333;
+    font-weight: 600;
+  }
+  .status-soon {
+    color: var(--ink-muted);
+  }
+  .enter-btn {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .card.disabled {
+    opacity: 0.68;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+    background: #FFFFFF;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="org-row">
+      <span>无锡市工业设备安装有限公司 · 工程管理部</span>
+      <span class="badge">3D 仿真库 · 测试版</span>
+    </div>
+    <h1>质量通病防治指引</h1>
+    <p class="hero-sub">选择下方质量通病条目，进入 3D 强交互仿真教学与工艺演示系统（支持手机触控旋转与缩放）</p>
+  </div>
+</header>
+
+<section class="controls">
+  <div class="control-box">
+    <input id="searchInput" class="search-input" type="search" placeholder="搜索编号或关键词，例如：2.8、末端试水、给排水..." />
+    <div class="tabs" id="chapterTabs">
+      <button class="tab active" data-ch="all">全部专业</button>
+      <button class="tab" data-ch="1">1 建筑电气</button>
+      <button class="tab" data-ch="2">2 建筑给排水</button>
+      <button class="tab" data-ch="3">3 通风与空调</button>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="section-bar">
+    <span id="countText">已收录 3D 仿真条目</span>
+    <span>提示：手机横屏观看体验更佳</span>
+  </div>
+  <div class="grid" id="cardGrid"></div>
+  <div class="empty" id="emptyTip" style="display:none;">未找到匹配的通病条目</div>
+</main>
+
+<footer>
+  无锡市工业设备安装有限公司 · 工程管理部 &nbsp;|&nbsp; 内部资料 注意保存
+</footer>
+
+<script>
+  /**
+   * 后续新增 3D 仿真页面时，只需把 HTML 文件上传到同一目录，
+   * 并在这里新增一条记录即可（ready: true 表示已上线可点击）。
+   */
+  const ITEMS = [
+    {
+      code: '2.8',
+      chapter: '2',
+      chapterName: '建筑给排水',
+      title: '末端试水装置与试水阀混淆设置，组件不全或排水不规范',
+      desc: '3D 强交互工艺教学与仿真系统：支持阀门启闭、压力表联动、孔口出流演示、规范透视与爆炸视图。',
+      url: './2-8.html',
+      ready: true
+    }
+    // 示例：后续新增条目时取消注释并修改即可
+    // ,{
+    //   code: '1.1',
+    //   chapter: '1',
+    //   chapterName: '建筑电气',
+    //   title: '保护导体（PE）串联连接，将电气设备外露可导电部分用作PE通路的过渡接点',
+    //   desc: '3D 接地并联与串联对比交互演示。',
+    //   url: './1-1.html',
+    //   ready: true
+    // }
+  ];
+
+  let activeChapter = 'all';
+  const grid = document.getElementById('cardGrid');
+  const emptyTip = document.getElementById('emptyTip');
+  const countText = document.getElementById('countText');
+  const searchInput = document.getElementById('searchInput');
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    const list = ITEMS.filter(item => {
+      const matchCh = activeChapter === 'all' || item.chapter === activeChapter;
+      const matchQ = !q ||
+        item.code.toLowerCase().includes(q) ||
+        item.title.toLowerCase().includes(q) ||
+        item.chapterName.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q);
+      return matchCh && matchQ;
+    });
+
+    countText.textContent = `共 ${list.length} 项`;
+    grid.innerHTML = '';
+
+    if (list.length === 0) {
+      emptyTip.style.display = 'block';
+      return;
+    }
+    emptyTip.style.display = 'none';
+
+    list.forEach(item => {
+      const a = document.createElement('a');
+      a.className = 'card' + (item.ready ? '' : ' disabled');
+      if (item.ready) a.href = item.url;
+      a.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="code-pill ch-${item.chapter}">${item.code}</span>
+            <span class="ch-label">${item.chapterName}</span>
+          </div>
+          <h2 class="card-title" style="margin-top:10px;">${item.title}</h2>
+          <p class="card-desc" style="margin-top:6px;">${item.desc}</p>
+        </div>
+        <div class="card-footer">
+          <span class="${item.ready ? 'status-ready' : 'status-soon'}">
+            ${item.ready ? '● 3D 交互已就绪' : '○ 建设中'}
+          </span>
+          <span class="enter-btn">${item.ready ? '进入 3D 仿真 →' : '敬请期待'}</span>
+        </div>
+      `;
+      grid.appendChild(a);
+    });
+  }
+
+  document.getElementById('chapterTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    if (!btn) return;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeChapter = btn.dataset.ch;
+    render();
+  });
+
+  searchInput.addEventListener('input', render);
+  render();
+</script>
+
+</body>
+</html>
