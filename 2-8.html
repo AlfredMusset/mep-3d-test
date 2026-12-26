@@ -671,6 +671,22 @@
     .view-tools { top: 48px; }
   }
 
+
+  .back-card-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    text-decoration: none; font-size: 12px; font-weight: 700;
+    color: #fff; background: #12304F;
+    padding: 4px 10px; border-radius: 7px;
+    margin-right: 8px; vertical-align: middle;
+    transition: background 0.15s; white-space: nowrap; flex-shrink: 0;
+  }
+  .back-card-btn:hover { background: #1e73b6; }
+  .brand-title-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .brand-title-row h1 { margin-top: 0; }
+  @media (max-width: 860px) {
+    .brand-title-row { margin-top: 0; gap: 6px; min-width: 0; }
+    .back-card-btn { font-size: 11.5px; padding: 4px 8px; margin-right: 0; }
+  }
 </style>
 </head>
 <body>
@@ -703,7 +719,7 @@
       <div class="brand-row-wrap">
         <div class="brand-box">
           <span class="brand-tag"><span class="dot"></span>BIM 消防工艺交互仿真</span>
-          <h1>喷淋末端试水装置</h1>
+          <div class="brand-title-row"><a class="back-card-btn" id="btnBackCard" href="./index.html#card/2.8">← 返回通病卡</a><h1>喷淋末端试水装置</h1></div>
           <div class="sub">左键旋转 · 右键平移 · 滚轮缩放 · 点击 3D 构件查规范</div>
         </div>
         <div class="mob-actions">
@@ -7597,6 +7613,13 @@ function loop(now) {
 
 // Expose debug/automation hooks
 window.__APP__ = { app, switchMode, jumpToStep, toggleTestValve, toggleControlValve, selectPart, partsByRid };
+(function(){
+  const btn = document.getElementById('btnBackCard');
+  if (!btn) return;
+  const from = new URLSearchParams(window.location.search).get('from') || '2.8';
+  btn.href = './index.html#card/' + encodeURIComponent(from);
+  btn.textContent = window.innerWidth <= 860 ? '← 返回' : ('← 返回 ' + from + ' 通病卡');
+})();
 window.READY = true;
 requestAnimationFrame(loop);
 })();

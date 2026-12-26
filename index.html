@@ -2,379 +2,1270 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>质量通病防治指引 · 3D 交互仿真库</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>质量通病防治指引 · 工程图谱与 3D 仿真库</title>
 <style>
   :root {
     --navy: #12304F;
     --navy-deep: #0B2038;
-    --teal: #0E6E6E;
-    --amber: #B45309;
-    --purple: #5B4B8A;
-    --red: #C5221F;
-    --sky: #8FC4FF;
-    --bg: #F4F6F9;
-    --card: #FFFFFF;
-    --ink: #202124;
-    --ink-sub: #5F6368;
-    --ink-muted: #9AA0A6;
-    --border: #DFE1E5;
-    --shadow: 0 4px 16px rgba(18, 48, 79, 0.08);
-    --radius: 12px;
+    --navy-soft: #EBF1F7;
+    --ch1: #12304F;
+    --ch2: #0E6E6E;
+    --ch3: #B45309;
+    --err: #C5221F;
+    --err-bg: #FDF2F2;
+    --err-bd: #F5C2C0;
+    --ok: #137333;
+    --ok-bg: #F1FAF4;
+    --ok-bd: #B7DFC5;
+    --teal-3d: #0F8B8D;
+    --surface: #F3F6FA;
+    --paper: #FFFFFF;
+    --ink: #162C3F;
+    --ink-sub: #4F677B;
+    --ink-muted: #7F93A4;
+    --border: #DCE3EB;
+    --shadow-sm: 0 2px 8px rgba(18, 48, 79, 0.06);
+    --shadow: 0 8px 24px rgba(18, 48, 79, 0.09);
+    --radius: 10px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  html {
+    scroll-behavior: smooth;
+    background: var(--surface);
+  }
+
   body {
-    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--bg);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--surface);
     color: var(--ink);
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* 顶部品牌栏（与 PPT 视觉体系一致） */
-  .hero {
-    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
+  /* ==================== 顶部导航栏（延续 PPT 深蓝顶栏 + 红底线识别） ==================== */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--navy);
     color: #FFFFFF;
-    border-bottom: 4px solid var(--red);
-    padding: 20px 18px 24px;
+    border-bottom: 3px solid var(--err);
+    box-shadow: 0 4px 16px rgba(11, 32, 56, 0.18);
+    padding-top: env(safe-area-inset-top);
   }
-  .hero-inner {
-    max-width: 960px;
+  .header-inner {
+    max-width: 1280px;
     margin: 0 auto;
-  }
-  .org-row {
+    padding: 10px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-size: 12px;
-    color: #A8C5E0;
+    gap: 14px;
   }
-  .badge {
-    display: inline-block;
-    background: rgba(143, 196, 255, 0.18);
-    color: var(--sky);
-    border: 1px solid rgba(143, 196, 255, 0.35);
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
+  .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: #FFFFFF;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 6px;
+    padding: 3px 4px;
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-org {
+    font-size: 11.5px;
+    color: #A8C5E0;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .ver-tag {
+    font-size: 11.5px;
     font-weight: 600;
+    color: var(--navy);
+    background: #8FC4FF;
+    padding: 4px 10px;
+    border-radius: 4px;
     white-space: nowrap;
   }
-  .hero h1 {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
-  }
-  .hero-sub {
+  .btn-back-list {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
     font-size: 13px;
-    color: #A8C5E0;
-    line-height: 1.5;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-back-list:hover { background: rgba(255, 255, 255, 0.22); }
+  body.view-detail .btn-back-list { display: inline-flex; }
+  body.view-detail .ver-tag { display: none; }
+
+  /* ==================== 主容器 ==================== */
+  .container {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 20px 36px;
+    flex: 1;
   }
 
-  /* 搜索与章节筛选 */
-  .controls {
-    max-width: 960px;
-    width: 100%;
-    margin: -14px auto 0;
-    padding: 0 16px;
-  }
-  .control-box {
-    background: var(--card);
+  /* ==================== 目录索引视图 ==================== */
+  body.view-detail #listView { display: none; }
+  body:not(.view-detail) #detailView { display: none; }
+
+  .toolbar {
+    background: var(--paper);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 12px 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: var(--ink-muted);
+    pointer-events: none;
   }
   .search-input {
     width: 100%;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 10px 36px 10px 38px;
     font-size: 14px;
+    color: var(--ink);
+    background: #F8FAFC;
     outline: none;
-    background: #FAFAFA;
-    transition: border-color 0.2s, background 0.2s;
+    transition: border-color 0.15s, background 0.15s;
   }
   .search-input:focus {
     border-color: var(--navy);
     background: #FFFFFF;
   }
-  .tabs {
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .search-clear.show { display: inline-flex; align-items: center; justify-content: center; }
+
+  .filter-3d-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid rgba(15, 139, 141, 0.35);
+    background: #EFFAF9;
+    color: var(--teal-3d);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .filter-3d-btn.active {
+    background: var(--teal-3d);
+    border-color: var(--teal-3d);
+    color: #FFFFFF;
+  }
+
+  .chapter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 13px;
+    padding-top: 13px;
+    border-top: 1px solid #EDF1F5;
+  }
+  .chapter-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 10px;
   }
-  .tab {
+  .ch-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     border: 1px solid var(--border);
     background: #FFFFFF;
     color: var(--ink-sub);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 6px;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .tab.active {
+  .ch-tab .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .ch-tab .cnt {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+  .ch-tab.active {
     background: var(--navy);
     border-color: var(--navy);
     color: #FFFFFF;
-    font-weight: 600;
+  }
+  .ch-tab.active[data-ch="2"] { background: var(--ch2); border-color: var(--ch2); }
+  .ch-tab.active[data-ch="3"] { background: var(--ch3); border-color: var(--ch3); }
+  .ch-tab.active .dot { background: #FFFFFF !important; }
+
+  .result-summary {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* 主体卡片列表 */
-  main {
-    max-width: 960px;
-    width: 100%;
-    margin: 18px auto 32px;
-    padding: 0 16px;
-    flex: 1;
-  }
-  .section-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    font-size: 13px;
-    color: var(--ink-sub);
-  }
-  .grid {
+  /* 卡片索引网格 */
+  .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 14px;
   }
-  .card {
-    background: var(--card);
+  .idx-card {
+    background: var(--paper);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
-    box-shadow: var(--shadow);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   }
-  .card:hover {
+  .idx-card:hover {
+    border-color: #9FB5CA;
+    box-shadow: var(--shadow);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(18, 48, 79, 0.14);
-    border-color: #B8C7D9;
   }
-  .card-top {
+  .idx-thumb-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    height: 112px;
+    overflow: hidden;
+  }
+  .idx-thumb-cell {
+    position: relative;
+    background: #F6F8FA;
+    overflow: hidden;
+  }
+  .idx-thumb-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .idx-thumb-flag {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #FFFFFF;
+    padding: 1px 6px;
+    border-radius: 3px;
+    line-height: 1.5;
+  }
+  .idx-thumb-flag.err { background: rgba(197, 34, 31, 0.88); }
+  .idx-thumb-flag.ok { background: rgba(19, 115, 51, 0.88); }
+
+  .idx-body {
+    padding: 13px 15px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .idx-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .code-pill {
+  .code-badge {
     font-family: Arial, sans-serif;
     font-weight: 700;
     font-size: 13px;
     color: #FFFFFF;
-    padding: 3px 10px;
-    border-radius: 6px;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
   }
-  .ch-1 { background: var(--navy); }
-  .ch-2 { background: var(--teal); }
-  .ch-3 { background: var(--amber); }
-  .ch-4 { background: var(--purple); }
+  .bg-ch1 { background: var(--ch1); }
+  .bg-ch2 { background: var(--ch2); }
+  .bg-ch3 { background: var(--ch3); }
 
-  .ch-label {
-    font-size: 12px;
+  .idx-badges-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ch-mini {
+    font-size: 11.5px;
     color: var(--ink-muted);
   }
-  .card-title {
-    font-size: 15.5px;
+  .pill-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
     font-weight: 700;
-    line-height: 1.45;
-    color: var(--ink);
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #1E73B6, #0F8B8D);
+    padding: 2px 8px;
+    border-radius: 4px;
   }
-  .card-desc {
-    font-size: 12.5px;
-    line-height: 1.6;
+  .idx-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .idx-norm {
+    margin-top: auto;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-top: 6px;
+    border-top: 1px solid #F0F3F6;
+  }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 56px 20px;
+    background: var(--paper);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
     color: var(--ink-sub);
   }
-  .card-footer {
+  .empty-state button {
+    margin-top: 12px;
+    border: 1px solid var(--navy);
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ==================== 详情对照卡视图（电脑双栏投屏 / 手机上下滑看） ==================== */
+  .specimen-sheet {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* 卡片顶部通病栏：延续 PPT 深蓝题头风格 */
+  .sheet-head {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-bottom: 3px solid var(--err);
+    padding: 18px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 10px;
-    border-top: 1px solid #F1F3F4;
-    font-size: 12.5px;
+    gap: 18px;
+    flex-wrap: wrap;
   }
-  .status-ready {
-    color: #137333;
-    font-weight: 600;
+  .sheet-head-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: 260px;
   }
-  .status-soon {
-    color: var(--ink-muted);
+  .sheet-code {
+    font-family: Arial, sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #68B2FF;
+    line-height: 1;
+    padding-right: 16px;
+    border-right: 2px solid rgba(143, 196, 255, 0.35);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
-  .enter-btn {
-    background: var(--navy);
+  .sheet-title-wrap { min-width: 0; }
+  .sheet-ch-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .sheet-ch-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    background: #8FC4FF;
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+  .sheet-seq {
+    font-family: Arial, sans-serif;
+    font-size: 11.5px;
+    color: #9BB8D4;
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.38;
     color: #FFFFFF;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12.5px;
+  }
+
+  /* 3D 强交互入口按钮（有 3D 模型时在顶栏显著亮出） */
+  .cta-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #1E82C9, #10999B);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 4px 14px rgba(16, 153, 155, 0.38);
+    white-space: nowrap;
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .cta-3d:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  /* 3D 专属高亮提示条（手机端和电脑端均一眼可见） */
+  .banner-3d {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    background: linear-gradient(90deg, #E8F6F8 0%, #F0F7FF 100%);
+    border-bottom: 1px solid #C6E4EA;
+    flex-wrap: wrap;
+  }
+  .banner-3d.show { display: flex; }
+  .banner-3d-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #0E4E57;
     font-weight: 600;
   }
-  .card.disabled {
-    opacity: 0.68;
-    pointer-events: none;
-    box-shadow: none;
+  .banner-3d-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10999B;
+    box-shadow: 0 0 0 4px rgba(16, 153, 155, 0.2);
+    flex-shrink: 0;
   }
-  .empty {
-    text-align: center;
-    padding: 48px 16px;
-    color: var(--ink-muted);
+
+  /* 错对双栏对照主体 */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 22px 24px;
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .pane-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .pane-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 14px;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .pane-err .pane-icon { background: var(--err); }
+  .pane-ok .pane-icon { background: var(--ok); }
+  .pane-label {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .pane-err .pane-label { color: var(--err); }
+  .pane-ok .pane-label { color: var(--ok); }
+  .pane-hint {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  /* 图片容器（点击弹出全屏大图） */
+  .photo-frame {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #F8FAFC;
+    border: 2px solid var(--border);
+    cursor: zoom-in;
+  }
+  .pane-err .photo-frame { border-color: var(--err); }
+  .pane-ok .photo-frame { border-color: var(--ok); }
+
+  .photo-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #FFFFFF;
+  }
+  .photo-caption {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.45;
+  }
+  .pane-err .photo-caption { background: var(--err); }
+  .pane-ok .photo-caption { background: var(--ok); }
+
+  .zoom-pill {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    background: rgba(11, 32, 56, 0.72);
+    color: #FFFFFF;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  /* 说明文本区（竖向色条延续 PPT 视觉语言） */
+  .desc-box {
+    border-left: 4px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .pane-err .desc-box {
+    border-left-color: var(--err);
+    background: var(--err-bg);
+  }
+  .pane-ok .desc-box {
+    border-left-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .desc-box p + p { margin-top: 7px; }
+
+  /* 规范依据与参考图集区 */
+  .norm-section {
+    border-top: 1px solid var(--border);
+    background: #FAFBFD;
+    padding: 18px 24px 22px;
+  }
+  .norm-heading {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-bottom: 12px;
+    letter-spacing: 0.4px;
+  }
+  .norm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .norm-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: 6px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .norm-row.atlas { border-left-color: var(--err); }
+  .norm-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .norm-row.std .norm-tag { background: var(--navy-soft); color: var(--navy); }
+  .norm-row.atlas .norm-tag { background: var(--err-bg); color: var(--err); }
+
+  /* 上一条 / 目录 / 下一条 底部切换栏 */
+  .detail-nav {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .nav-card-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .nav-card-btn:hover:not(.disabled) {
+    border-color: var(--navy);
+    background: #F8FAFC;
+  }
+  .nav-card-btn.next { justify-content: flex-end; text-align: right; }
+  .nav-card-btn.center { justify-content: center; padding: 11px 18px; color: var(--navy); }
+  .nav-card-btn.disabled { opacity: 0.42; pointer-events: none; }
+  .nav-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ==================== 图片全屏灯箱（支持手机双指缩放/点击关闭） ==================== */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(11, 24, 38, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .lightbox.open { display: flex; }
+  .lb-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, rgba(11, 24, 38, 0.85), transparent);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .lb-close {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .lb-img-wrap {
+    max-width: 96vw;
+    max-height: 82dvh;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lb-img-wrap img {
+    max-width: 100%;
+    max-height: 80dvh;
+    border-radius: 6px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+  .lb-cap {
+    margin-top: 12px;
+    color: #DCE8F5;
+    font-size: 13px;
+    text-align: center;
+    max-width: 720px;
   }
 
   footer {
     text-align: center;
-    padding: 16px;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
     font-size: 12px;
     color: var(--ink-muted);
     border-top: 1px solid var(--border);
-    background: #FFFFFF;
+    background: var(--paper);
+  }
+
+  /* ==================== 移动端自适应（< 900px 切换为手机单列上下对照） ==================== */
+  @media (max-width: 900px) {
+    .header-inner { padding: 9px 14px; }
+    .brand-logo { width: 28px; height: 35px; }
+    .brand-title { font-size: 15.5px; }
+    .brand-org { font-size: 11px; }
+    .container { padding: 14px 12px 28px; }
+
+    .toolbar { padding: 12px; margin-bottom: 14px; }
+    .search-row { gap: 8px; }
+    .search-wrap { min-width: 0; }
+    .filter-3d-btn { padding: 9px 11px; font-size: 12.5px; }
+    .chapter-tabs { gap: 6px; }
+    .ch-tab { padding: 5px 10px; font-size: 12px; }
+    .card-grid { grid-template-columns: 1fr; gap: 12px; }
+    .idx-thumb-row { height: 104px; }
+
+    .sheet-head { padding: 14px 16px; gap: 12px; }
+    .sheet-head-left { gap: 12px; min-width: 0; width: 100%; }
+    .sheet-code { font-size: 24px; padding-right: 12px; }
+    .sheet-title { font-size: 16.5px; }
+    .sheet-head .cta-3d { width: 100%; justify-content: center; }
+
+    .banner-3d { padding: 11px 16px; }
+    .banner-3d-info { font-size: 12.5px; }
+    .banner-3d .cta-3d { width: 100%; justify-content: center; }
+
+    .compare-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 16px;
+    }
+    .pane-label { font-size: 15px; }
+    .desc-box { font-size: 13.5px; padding: 10px 12px; }
+
+    .norm-section { padding: 14px 16px 18px; }
+    .norm-row { font-size: 13px; flex-direction: column; gap: 5px; }
+
+    .detail-nav { grid-template-columns: 1fr 1fr; }
+    .nav-card-btn.center { grid-column: 1 / -1; order: 3; }
+    .nav-card-btn { padding: 10px 12px; font-size: 13px; }
   }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-inner">
-    <div class="org-row">
-      <span>无锡市工业设备安装有限公司 · 工程管理部</span>
-      <span class="badge">3D 仿真库 · 测试版</span>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand-link" id="brandHome" href="#list">
+      <img class="brand-logo" src="./assets/logo.png" alt="无锡安装" />
+      <div class="brand-text">
+        <div class="brand-title">质量通病防治指引</div>
+        <div class="brand-org">无锡市工业设备安装有限公司 · 工程管理部</div>
+      </div>
+    </a>
+    <div class="header-right">
+      <span class="ver-tag">B/1 版 · 图谱与 3D 库</span>
+      <button class="btn-back-list" id="btnBackList" type="button">← 返回目录</button>
     </div>
-    <h1>质量通病防治指引</h1>
-    <p class="hero-sub">选择下方质量通病条目，进入 3D 强交互仿真教学与工艺演示系统（支持手机触控旋转与缩放）</p>
   </div>
 </header>
 
-<section class="controls">
-  <div class="control-box">
-    <input id="searchInput" class="search-input" type="search" placeholder="搜索编号或关键词，例如：2.8、末端试水、给排水..." />
-    <div class="tabs" id="chapterTabs">
-      <button class="tab active" data-ch="all">全部专业</button>
-      <button class="tab" data-ch="1">1 建筑电气</button>
-      <button class="tab" data-ch="2">2 建筑给排水</button>
-      <button class="tab" data-ch="3">3 通风与空调</button>
-    </div>
-  </div>
-</section>
+<main class="container">
+  <!-- 目录索引视图 -->
+  <section id="listView">
+    <div class="toolbar">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="搜索编号、通病名称、规范号（如 2.8、末端试水、桥架、GB50303）..." />
+          <button id="searchClear" class="search-clear" type="button" aria-label="清空搜索">×</button>
+        </div>
+        <button id="btnOnly3d" class="filter-3d-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+          <span id="only3dText">仅看含 3D 仿真</span>
+        </button>
+      </div>
 
-<main>
-  <div class="section-bar">
-    <span id="countText">已收录 3D 仿真条目</span>
-    <span>提示：手机横屏观看体验更佳</span>
-  </div>
-  <div class="grid" id="cardGrid"></div>
-  <div class="empty" id="emptyTip" style="display:none;">未找到匹配的通病条目</div>
+      <div class="chapter-bar">
+        <div class="chapter-tabs" id="chapterTabs"></div>
+        <div class="result-summary" id="resultSummary">加载中…</div>
+      </div>
+    </div>
+
+    <div class="card-grid" id="cardGrid"></div>
+    <div class="empty-state" id="emptyState">
+      <p>没有找到符合条件的通病条目，试试更换关键词或切换专业分类。</p>
+      <button id="btnResetFilter" type="button">重置筛选条件</button>
+    </div>
+  </section>
+
+  <!-- 单条通病对照卡视图 -->
+  <section id="detailView" aria-live="polite">
+    <article class="specimen-sheet" id="specimenSheet"></article>
+    <nav class="detail-nav" id="detailNav"></nav>
+  </section>
 </main>
 
+<!-- 全屏图片灯箱 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-bar">
+    <span id="lbTitle">现场图谱预览</span>
+    <button class="lb-close" id="lbClose" type="button">关闭 ×</button>
+  </div>
+  <div class="lb-img-wrap">
+    <img id="lbImg" src="" alt="" />
+  </div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
 <footer>
-  无锡市工业设备安装有限公司 · 工程管理部 &nbsp;|&nbsp; 内部资料 注意保存
+  无锡市工业设备安装有限公司 · 工程管理部 &nbsp;|&nbsp; 质量通病防治指引（B/1 版） &nbsp;|&nbsp; 内部资料 注意保存
 </footer>
 
+<script src="./data/defects.js"></script>
 <script>
-  /**
-   * 后续新增 3D 仿真页面时，只需把 HTML 文件上传到同一目录，
-   * 并在这里新增一条记录即可（ready: true 表示已上线可点击）。
-   */
-  const ITEMS = [
-    {
-      code: '2.8',
-      chapter: '2',
-      chapterName: '建筑给排水',
-      title: '末端试水装置与试水阀混淆设置，组件不全或排水不规范',
-      desc: '3D 强交互工艺教学与仿真系统：支持阀门启闭、压力表联动、孔口出流演示、规范透视与爆炸视图。',
-      url: './2-8.html',
-      ready: true
-    }
-    // 示例：后续新增条目时取消注释并修改即可
-    // ,{
-    //   code: '1.1',
-    //   chapter: '1',
-    //   chapterName: '建筑电气',
-    //   title: '保护导体（PE）串联连接，将电气设备外露可导电部分用作PE通路的过渡接点',
-    //   desc: '3D 接地并联与串联对比交互演示。',
-    //   url: './1-1.html',
-    //   ready: true
-    // }
-  ];
+(function () {
+  const DATA = window.DEFECTS_DATA;
+  if (!DATA || !Array.isArray(DATA.items)) {
+    document.getElementById('resultSummary').textContent = '数据加载失败，请确认 data/defects.js 文件存在。';
+    return;
+  }
 
-  let activeChapter = 'all';
-  const grid = document.getElementById('cardGrid');
-  const emptyTip = document.getElementById('emptyTip');
-  const countText = document.getElementById('countText');
-  const searchInput = document.getElementById('searchInput');
+  const items = DATA.items;
+  const chapters = DATA.chapters;
+  const byCode = new Map(items.map(it => [it.code, it]));
 
-  function render() {
-    const q = searchInput.value.trim().toLowerCase();
-    const list = ITEMS.filter(item => {
-      const matchCh = activeChapter === 'all' || item.chapter === activeChapter;
-      const matchQ = !q ||
-        item.code.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.chapterName.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q);
-      return matchCh && matchQ;
+  const state = {
+    chapter: 'all',
+    query: '',
+    only3d: false,
+    currentCode: null,
+  };
+
+  const el = {
+    searchInput: document.getElementById('searchInput'),
+    searchClear: document.getElementById('searchClear'),
+    btnOnly3d: document.getElementById('btnOnly3d'),
+    only3dText: document.getElementById('only3dText'),
+    chapterTabs: document.getElementById('chapterTabs'),
+    resultSummary: document.getElementById('resultSummary'),
+    cardGrid: document.getElementById('cardGrid'),
+    emptyState: document.getElementById('emptyState'),
+    btnResetFilter: document.getElementById('btnResetFilter'),
+    specimenSheet: document.getElementById('specimenSheet'),
+    detailNav: document.getElementById('detailNav'),
+    btnBackList: document.getElementById('btnBackList'),
+    brandHome: document.getElementById('brandHome'),
+    lightbox: document.getElementById('lightbox'),
+    lbTitle: document.getElementById('lbTitle'),
+    lbImg: document.getElementById('lbImg'),
+    lbCap: document.getElementById('lbCap'),
+    lbClose: document.getElementById('lbClose'),
+  };
+
+  const CUBE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>';
+  const count3d = items.filter(it => it.url3d).length;
+  el.only3dText.textContent = `含 3D 仿真 (${count3d})`;
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // 将①②③条款自动分段，方便工地手机快速扫读
+  function formatDescHtml(text) {
+    if (!text) return '<p style="color:#7F93A4;">详见上方现场对照图解。</p>';
+    const rawLines = text.split('\n').map(s => s.trim()).filter(Boolean);
+    const out = [];
+    rawLines.forEach(line => {
+      // 若同一段内含多个 ① ② ③，拆分成独立短段
+      const parts = line.split(/(?=[①②③④⑤⑥⑦⑧])/).map(s => s.trim()).filter(Boolean);
+      parts.forEach(p => out.push(`<p>${esc(p)}</p>`));
     });
+    return out.join('');
+  }
 
-    countText.textContent = `共 ${list.length} 项`;
-    grid.innerHTML = '';
+  function renderTabs() {
+    const allBtn = `<button class="ch-tab ${state.chapter === 'all' ? 'active' : ''}" data-ch="all" type="button">
+      <span>全部专业</span><span class="cnt">${items.length}</span>
+    </button>`;
+    const chBtns = chapters.map(ch => `
+      <button class="ch-tab ${String(state.chapter) === String(ch.id) ? 'active' : ''}" data-ch="${ch.id}" type="button">
+        <span class="dot" style="background:${ch.color}"></span>
+        <span>${ch.id} ${esc(ch.name)}</span>
+        <span class="cnt">${ch.count}</span>
+      </button>
+    `).join('');
+    el.chapterTabs.innerHTML = allBtn + chBtns;
+  }
 
-    if (list.length === 0) {
-      emptyTip.style.display = 'block';
-      return;
-    }
-    emptyTip.style.display = 'none';
-
-    list.forEach(item => {
-      const a = document.createElement('a');
-      a.className = 'card' + (item.ready ? '' : ' disabled');
-      if (item.ready) a.href = item.url;
-      a.innerHTML = `
-        <div>
-          <div class="card-top">
-            <span class="code-pill ch-${item.chapter}">${item.code}</span>
-            <span class="ch-label">${item.chapterName}</span>
-          </div>
-          <h2 class="card-title" style="margin-top:10px;">${item.title}</h2>
-          <p class="card-desc" style="margin-top:6px;">${item.desc}</p>
-        </div>
-        <div class="card-footer">
-          <span class="${item.ready ? 'status-ready' : 'status-soon'}">
-            ${item.ready ? '● 3D 交互已就绪' : '○ 建设中'}
-          </span>
-          <span class="enter-btn">${item.ready ? '进入 3D 仿真 →' : '敬请期待'}</span>
-        </div>
-      `;
-      grid.appendChild(a);
+  function getFilteredItems() {
+    const q = state.query.trim().toLowerCase();
+    return items.filter(it => {
+      if (state.chapter !== 'all' && String(it.chapter) !== String(state.chapter)) return false;
+      if (state.only3d && !it.url3d) return false;
+      if (!q) return true;
+      const hay = [
+        it.code, it.chapterName, it.title,
+        it.wrongCaption, it.rightCaption,
+        it.wrongDesc, it.rightDesc,
+        it.norm, it.atlas
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
     });
   }
 
-  document.getElementById('chapterTabs').addEventListener('click', e => {
-    const btn = e.target.closest('.tab');
+  function renderList() {
+    const list = getFilteredItems();
+    el.resultSummary.textContent = `显示 ${list.length} / ${items.length} 项`;
+    el.searchClear.classList.toggle('show', state.query.length > 0);
+    el.btnOnly3d.classList.toggle('active', state.only3d);
+
+    if (list.length === 0) {
+      el.cardGrid.innerHTML = '';
+      el.emptyState.style.display = 'block';
+      return;
+    }
+    el.emptyState.style.display = 'none';
+
+    el.cardGrid.innerHTML = list.map(it => `
+      <a class="idx-card" href="#card/${encodeURIComponent(it.code)}">
+        <div class="idx-thumb-row">
+          <div class="idx-thumb-cell">
+            ${it.wrongImg ? `<img src="${it.wrongImg}" alt="${esc(it.code)} 错误做法" loading="lazy" />` : ''}
+            <span class="idx-thumb-flag err">✕ 错误</span>
+          </div>
+          <div class="idx-thumb-cell">
+            ${it.rightImg ? `<img src="${it.rightImg}" alt="${esc(it.code)} 正确做法" loading="lazy" />` : ''}
+            <span class="idx-thumb-flag ok">✓ 正确</span>
+          </div>
+        </div>
+        <div class="idx-body">
+          <div class="idx-meta">
+            <span class="code-badge bg-ch${it.chapter}">${esc(it.code)}</span>
+            <div class="idx-badges-right">
+              ${it.url3d ? `<span class="pill-3d">${CUBE_SVG} 3D 仿真</span>` : ''}
+              <span class="ch-mini">${esc(it.chapterName)}</span>
+            </div>
+          </div>
+          <div class="idx-title">${esc(it.title)}</div>
+          <div class="idx-norm">${esc(it.norm || it.atlas || '点击查看错对图解与防治要点')}</div>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  function renderDetail(code) {
+    const idx = items.findIndex(it => it.code === code);
+    if (idx === -1) {
+      showList();
+      return;
+    }
+    const it = items[idx];
+    state.currentCode = it.code;
+    document.body.classList.add('view-detail');
+    document.title = `${it.code} ${it.title} · 质量通病防治指引`;
+
+    const url3dHref = it.url3d ? `${it.url3d}?from=${encodeURIComponent(it.code)}` : '';
+    const cta3dHtml = it.url3d
+      ? `<a class="cta-3d" href="${url3dHref}">${CUBE_SVG}<span>进入 3D 交互仿真</span></a>`
+      : '';
+
+    const normRows = [];
+    if (it.norm) {
+      normRows.push(`
+        <div class="norm-row std">
+          <span class="norm-tag">现行规范</span>
+          <div>${esc(it.norm).replace(/\n/g, '<br/>')}</div>
+        </div>
+      `);
+    }
+    if (it.atlas) {
+      normRows.push(`
+        <div class="norm-row atlas">
+          <span class="norm-tag">标准图集</span>
+          <div>${esc(it.atlas).replace(/\n/g, '<br/>')}</div>
+        </div>
+      `);
+    }
+
+    el.specimenSheet.innerHTML = `
+      <div class="sheet-head">
+        <div class="sheet-head-left">
+          <div class="sheet-code">${esc(it.code)}</div>
+          <div class="sheet-title-wrap">
+            <div class="sheet-ch-row">
+              <span class="sheet-ch-pill">${esc(it.chapterName)}</span>
+              <span class="sheet-seq">第 ${idx + 1} / ${items.length} 条</span>
+            </div>
+            <h1 class="sheet-title">${esc(it.title)}</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-3d ${it.url3d ? 'show' : ''}">
+        <div class="banner-3d-info">
+          <span class="banner-3d-dot"></span>
+          <span>配套 3D 强交互仿真教学：支持触控旋转缩放、试水开阀、规范核验与装配考核</span>
+        </div>
+        ${cta3dHtml}
+      </div>
+
+      <div class="compare-grid">
+        <div class="pane pane-err">
+          <div class="pane-head">
+            <span class="pane-icon">✕</span>
+            <h2 class="pane-label">错误做法与质量隐患</h2>
+            <span class="pane-hint">点击图片放大查看</span>
+          </div>
+          ${it.wrongImg ? `
+            <div class="photo-frame" data-zoom-src="${it.wrongImg}" data-zoom-title="${esc(it.code)} · 错误做法" data-zoom-cap="${esc(it.wrongCaption)}">
+              <img src="${it.wrongImg}" alt="${esc(it.code)} 错误做法" />
+              <span class="zoom-pill">点击放大</span>
+              ${it.wrongCaption ? `<div class="photo-caption">${esc(it.wrongCaption)}</div>` : ''}
+            </div>
+          ` : ''}
+          <div class="desc-box">${formatDescHtml(it.wrongDesc)}</div>
+        </div>
+
+        <div class="pane pane-ok">
+          <div class="pane-head">
+            <span class="pane-icon">✓</span>
+            <h2 class="pane-label">正确做法与防治要点</h2>
+            <span class="pane-hint">点击图片放大查看</span>
+          </div>
+          ${it.rightImg ? `
+            <div class="photo-frame" data-zoom-src="${it.rightImg}" data-zoom-title="${esc(it.code)} · 正确做法" data-zoom-cap="${esc(it.rightCaption)}">
+              <img src="${it.rightImg}" alt="${esc(it.code)} 正确做法" />
+              <span class="zoom-pill">点击放大</span>
+              ${it.rightCaption ? `<div class="photo-caption">${esc(it.rightCaption)}</div>` : ''}
+            </div>
+          ` : ''}
+          <div class="desc-box">${formatDescHtml(it.rightDesc)}</div>
+        </div>
+      </div>
+
+      ${normRows.length ? `
+        <div class="norm-section">
+          <div class="norm-heading">规范依据与参考图集</div>
+          <div class="norm-list">${normRows.join('')}</div>
+        </div>
+      ` : ''}
+    `;
+
+    const prev = idx > 0 ? items[idx - 1] : null;
+    const next = idx < items.length - 1 ? items[idx + 1] : null;
+    el.detailNav.innerHTML = `
+      <a class="nav-card-btn prev ${prev ? '' : 'disabled'}" href="${prev ? '#card/' + encodeURIComponent(prev.code) : '#list'}">
+        <span>←</span>
+        <span class="nav-text">${prev ? `上一条 ${esc(prev.code)} ${esc(prev.title)}` : '已是第一条'}</span>
+      </a>
+      <a class="nav-card-btn center" href="#list">返回全部目录</a>
+      <a class="nav-card-btn next ${next ? '' : 'disabled'}" href="${next ? '#card/' + encodeURIComponent(next.code) : '#list'}">
+        <span class="nav-text">${next ? `下一条 ${esc(next.code)} ${esc(next.title)}` : '已是最后一条'}</span>
+        <span>→</span>
+      </a>
+    `;
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function showList() {
+    state.currentCode = null;
+    document.body.classList.remove('view-detail');
+    document.title = '质量通病防治指引 · 工程图谱与 3D 仿真库';
+  }
+
+  function syncFromHash() {
+    const h = decodeURIComponent(window.location.hash || '');
+    const m = h.match(/^#card\/(.+)$/);
+    if (m && byCode.has(m[1])) {
+      renderDetail(m[1]);
+    } else {
+      showList();
+    }
+  }
+
+  // 事件绑定
+  el.chapterTabs.addEventListener('click', e => {
+    const btn = e.target.closest('.ch-tab');
     if (!btn) return;
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeChapter = btn.dataset.ch;
-    render();
+    state.chapter = btn.dataset.ch;
+    renderTabs();
+    renderList();
   });
 
-  searchInput.addEventListener('input', render);
-  render();
+  el.searchInput.addEventListener('input', () => {
+    state.query = el.searchInput.value;
+    renderList();
+  });
+
+  el.searchClear.addEventListener('click', () => {
+    state.query = '';
+    el.searchInput.value = '';
+    el.searchInput.focus();
+    renderList();
+  });
+
+  el.btnOnly3d.addEventListener('click', () => {
+    state.only3d = !state.only3d;
+    renderList();
+  });
+
+  el.btnResetFilter.addEventListener('click', () => {
+    state.chapter = 'all';
+    state.query = '';
+    state.only3d = false;
+    el.searchInput.value = '';
+    renderTabs();
+    renderList();
+  });
+
+  el.btnBackList.addEventListener('click', () => {
+    window.location.hash = '#list';
+  });
+
+  // 图片灯箱放大
+  el.specimenSheet.addEventListener('click', e => {
+    const frame = e.target.closest('.photo-frame');
+    if (!frame) return;
+    el.lbImg.src = frame.dataset.zoomSrc;
+    el.lbTitle.textContent = frame.dataset.zoomTitle || '图片预览';
+    el.lbCap.textContent = frame.dataset.zoomCap || '';
+    el.lightbox.classList.add('open');
+  });
+
+  function closeLightbox() {
+    el.lightbox.classList.remove('open');
+    el.lbImg.src = '';
+  }
+  el.lbClose.addEventListener('click', closeLightbox);
+  el.lightbox.addEventListener('click', e => {
+    if (e.target === el.lightbox) closeLightbox();
+  });
+
+  // 键盘左右翻页 + Esc 关灯箱（会议室投屏讲解超顺手）
+  window.addEventListener('keydown', e => {
+    if (el.lightbox.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (!state.currentCode) return;
+    const idx = items.findIndex(it => it.code === state.currentCode);
+    if (e.key === 'ArrowLeft' && idx > 0) {
+      window.location.hash = '#card/' + encodeURIComponent(items[idx - 1].code);
+    } else if (e.key === 'ArrowRight' && idx >= 0 && idx < items.length - 1) {
+      window.location.hash = '#card/' + encodeURIComponent(items[idx + 1].code);
+    } else if (e.key === 'Escape') {
+      window.location.hash = '#list';
+    }
+  });
+
+  window.addEventListener('hashchange', syncFromHash);
+
+  renderTabs();
+  renderList();
+  syncFromHash();
+})();
 </script>
 
 </body>
