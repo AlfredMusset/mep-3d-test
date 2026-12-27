@@ -589,7 +589,7 @@ window.DEFECTS_DATA = {
       ],
       "wrongImg": "./assets/img/2-1-wrong.webp",
       "rightImg": "./assets/img/2-1-right.webp",
-      "url3d": "",
+      "url3d": "./2-1.html",
       "slideNo": 31
     },
     {
@@ -671,7 +671,7 @@ window.DEFECTS_DATA = {
       ],
       "wrongImg": "./assets/img/2-5-wrong.webp",
       "rightImg": "./assets/img/2-5-right.webp",
-      "url3d": "",
+      "url3d": "./2-5.html",
       "slideNo": 35
     },
     {
